@@ -1,0 +1,75 @@
+CREATE DATABASE IF NOT EXISTS rrhh CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE rrhh;
+
+
+-- Tabla funcionarios
+CREATE TABLE IF NOT EXISTS funcionarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tipo_identificacion VARCHAR(30) NOT NULL,
+  numero_identificacion VARCHAR(50) NOT NULL UNIQUE,
+  nombres VARCHAR(120) NOT NULL,
+  apellidos VARCHAR(120) NOT NULL,
+  estado_civil VARCHAR(30),
+  sexo ENUM('M','F','O') DEFAULT 'O',
+  direccion VARCHAR(255),
+  telefono VARCHAR(50),
+  correo VARCHAR(150),
+  fecha_nacimiento DATE,
+  fecha_ingreso DATE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Tabla grupo_familiar
+CREATE TABLE IF NOT EXISTS grupo_familiar (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  funcionario_id INT NOT NULL,
+  nombres VARCHAR(120) NOT NULL,
+  apellidos VARCHAR(120),
+  relacion VARCHAR(60) NOT NULL, -- e.g., 'Conyuge','Hijo','Padre'
+  fecha_nacimiento DATE,
+  sexo ENUM('M','F','O') DEFAULT 'O',
+  telefono VARCHAR(50),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (funcionario_id) REFERENCES funcionarios(id) ON DELETE CASCADE
+);
+
+-- Tabla informacion_academica
+CREATE TABLE IF NOT EXISTS informacion_academica (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  funcionario_id INT NOT NULL,
+  universidad VARCHAR(200),
+  nivel_estudio VARCHAR(60), -- e.g., 'Pregrado','Especializacion','Maestria'
+  titulo VARCHAR(200),
+  fecha_graduacion DATE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (funcionario_id) REFERENCES funcionarios(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_func_numid ON funcionarios(numero_identificacion);
+CREATE INDEX idx_famil_func ON grupo_familiar(funcionario_id);
+CREATE INDEX idx_acad_func ON informacion_academica(funcionario_id);
+
+
+INSERT INTO funcionarios (tipo_identificacion, numero_identificacion, nombres, apellidos, estado_civil, sexo, direccion, telefono, correo, fecha_nacimiento, fecha_ingreso)
+VALUES
+('C.C.','12345678','Juan','Anacona','Soltero','M','Calle 1 #1-01','3001112222','juan.anacona@example.com','1998-04-20','2021-06-01'),
+('C.C.','23456789','María','González','Casada','F','Calle 2 #2-02','3002223333','maria.g@example.com','1985-09-12','2019-01-15'),
+('T.I.','34567890','Pedro','Martinez','Soltero','M','Cra 3 #3-03','3003334444','pedro.m@example.com','2000-12-05','2022-03-10'),
+('C.C.','45678901','Ana','Ramírez','Casada','F','Av 4 #4-04','3004445555','ana.r@example.com','1990-07-30','2018-09-20'),
+('C.E.','56789012','Luis','Pérez','Divorciado','M','Calle 5 #5-05','3005556666','luis.p@example.com','1978-02-14','2010-11-01');
+
+
+INSERT INTO grupo_familiar (funcionario_id, nombres, apellidos, relacion, fecha_nacimiento, sexo, telefono)
+VALUES
+(1, 'Camila', 'Anacona','Hija','2017-03-10','F','3006667777'),
+(2, 'Carlos', 'González','Conyuge','1984-05-05','M','3007778888'),
+(4, 'Sofía','Ramírez','Hija','2015-08-22','F','3008889999');
+
+
+INSERT INTO informacion_academica (funcionario_id, universidad, nivel_estudio, titulo, fecha_graduacion)
+VALUES
+(1,'Universidad Digital de Antioquia','Pregrado','Ingeniería de Sistemas','2020-12-15'),
+(2,'Universidad Nacional','Maestría','Maestría en Administración','2012-06-20'),
+(3,'Politécnico','Técnico','Técnico en Soporte','2019-11-30'),
+(4,'Universidad de Antioquia','Pregrado','Psicología','2014-05-10');
